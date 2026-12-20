@@ -1,68 +1,55 @@
-# Agents and Skills
+# Agent workflows
 
-Reusable instructions for AI-assisted project work, written and refined in my own agent collection. This edition contains 12 specialist roles, two custom skills, and their supporting briefs, checklists, and handoff rules. They cover discovery, architecture, project management, design, marketing, review, QA, documentation, quantitative research, and risk assessment.
+A collection of **12 specialist roles and two skills** for AI-assisted product development, marketing and research. I wrote these instructions to make decisions visible as work moves from one person or agent to another.
 
-Each role defines its inputs, ownership, working procedure, verification, and stop conditions. The files are actual working instructions adapted for reuse. They do not start an agent, configure a model, or grant tool access.
+A role defines what information to collect, which decisions it owns and what it hands off. A skill describes a single repeatable task. Both are Markdown files that you can read, adapt and use in your own agent environment.
 
-## Use a role
+## Example — turn a request into a product brief
 
-Clone or download this repository. Give your agent runtime read access to the collection and your project. Select one role and state the project, task, inputs, output, and allowed actions:
+Suppose a customer asks to download their order history. “Add an export button” sounds specific, but it leaves open who can export data, what the file contains and how to handle an empty account.
+
+Clone or download the collection, give your assistant read access to it and try this prompt in a project.
 
 ```text
-Read project-rules.md and agents/business-analyst.md from the agent-workflows
-collection. Follow that role for this task; do not spawn another agent.
+Read project-rules.md and agents/business-analyst.md from agent-workflows.
 
-Project: the current repository.
-Task: turn the supplied customer request into a scoped PRD.
-Inputs: the request and existing product documents in this project.
-Output: docs/prd-account-export.md and the analyst handoff.
-Ask about material missing requirements before drafting. Do not implement code.
+A customer wants to download their order history as a CSV file.
+Review the existing account and order documentation.
+Ask about decisions that would change the scope.
+Once I confirm those decisions, draft docs/prd-order-export.md
+and a handoff for the engineer. Leave application code unchanged.
 ```
 
-Use the actual location of the downloaded collection in your prompt. Markdown links inside it resolve relative to their file. Backticked `resources/`, `agents/`, `skills/`, and `project-rules.md` paths identify collection files; `docs/` and `tasks/` paths identify the project being worked on. Keep the directory structure intact so conditional references remain usable.
+The [PRD template](resources/business-analyst/references/prd-template-v2.md) gives each requirement an ID. The [handoff](resources/business-analyst/handoff-template.md) carries confirmed decisions, exclusions and open questions forward. For example, if the customer can export only their own orders, the reviewer can trace that requirement to an authorization check and QA can test it with two accounts.
 
-Configure your runtime's model, reasoning level, tools, filesystem permissions, and network access yourself. These files contain no personal model assignments. Read the selected role and load its references only when their trigger applies.
+## Choose a role
 
-## Choose the right role
+| Role | Output |
+| --- | --- |
+| [Business analyst](agents/business-analyst.md) | A scoped product brief with confirmed requirements and open questions |
+| [System architect](agents/system-architect.md) | API contracts, data models, migration decisions and implementation boundaries |
+| [Project manager](agents/pm-agent.md) | Ordered tasks, dependencies and decisions requiring human input |
+| [Design agent](agents/design-agent.md) | User flows, interface states, design tokens and accessibility requirements |
+| [Code reviewer](agents/code-reviewer.md) | Prioritized findings tied to the implementation and its requirements |
+| [QA agent](agents/qa-agent.md) | Checks, reproduction steps, evidence and a release recommendation |
+| [Knowledge agent](agents/knowledge-agent.md) | Documentation, onboarding guides and release notes |
+| [Marketing analyst](agents/marketing-analyst.md) | A marketing brief and a list of missing inputs for each deliverable |
+| [Product marketing agent](agents/product-marketing-agent.md) | Positioning, pricing, launch plans, lifecycle messaging or creative briefs |
+| [Quant analyst](agents/quant-analyst.md) | Research hypotheses, reproducible backtests and limits on what the results show |
+| [Risk manager](agents/risk-manager.md) | Exposure analysis, stress tests and risk limits |
+| [Agent creator](agents/agent-creator.md) | Role definitions, instruction reviews and handoff rules |
 
-| Role | Use it for | Main result |
-|---|---|---|
-| [Business analyst](agents/business-analyst.md) | Clarify what is needed and why | Scoped PRD, confirmed decisions, architect handoff |
-| [System architect](agents/system-architect.md) | Turn approved requirements into exact technical contracts | Architecture, schemas, API and migration decisions |
-| [Project manager](agents/pm-agent.md) | Break approved work into tasks and identify what needs a human decision | Specialist briefs, dependency order and task registries |
-| [Design agent](agents/design-agent.md) | Specify source-led interfaces and creative work | Flows, states, tokens, accessible design handoff |
-| [Marketing analyst](agents/marketing-analyst.md) | Define marketing scope, gather inputs, coordinate strategy work | Modular Brief, readiness register, selected marketing artifacts |
-| [Product marketing agent](agents/product-marketing-agent.md) | Develop selected positioning, pricing, launch, lifecycle, copy, or creative work | Product-specific decisions and bounded handoffs |
-| [Code reviewer](agents/code-reviewer.md) | Review a concrete implementation against its contract | Prioritized evidence and a review verdict |
-| [QA agent](agents/qa-agent.md) | Verify implemented behavior and required checks | Test evidence, observed failures, QA verdict |
-| [Knowledge agent](agents/knowledge-agent.md) | Keep documentation consistent with the implementation | README, changelog, onboarding, manuals |
-| [Quant analyst](agents/quant-analyst.md) | Research models, data, strategy hypotheses, and backtests | Reproducible analysis with bias and uncertainty limits |
-| [Risk manager](agents/risk-manager.md) | Assess portfolio, model, liquidity, and operational risk | Calculated exposure, stress cases, constraints and gaps |
-| [Agent creator](agents/agent-creator.md) | Maintain role instructions and their handoffs | Source-backed design, approved edits, verification |
+## Two standalone skills
 
-For implementation handoffs, name the person or specialist who owns that part of your project.
+- **[Audit bloat](skills/audit-bloat/SKILL.md)** identifies unused code and avoidable complexity. Ask for a ranked report with evidence before approving changes.
+- **[Build a startup pitch deck](skills/build-startup-pitch-deck/SKILL.md)** connects claims on slides to sources and an editable financial workbook. It requires tools that can create and render presentations and spreadsheets.
 
-## Use a skill
+## Adapting the workflows
 
-Skills supply a bounded workflow instead of a full role. Read the relevant `SKILL.md` directly, or install that directory through your runtime's supported skill mechanism. This repository has no installer or runtime dependency.
+For product changes, start with the smallest role that can resolve the open question. Use the [implementation checklist](resources/system-architect/references/implementation-handoff-checklist.md) when technical decisions span components. For review and QA, point to the actual change and the requirements it should satisfy.
 
-| Skill | What it does | Example request |
-|---|---|---|
-| [Audit bloat](skills/audit-bloat/SKILL.md) | Finds verified dead code and unnecessary complexity; lists proposed cuts before deletion | "Use this skill to audit the current repository. Return ranked findings and evidence. Do not edit files." |
-| [Build startup pitch deck](skills/build-startup-pitch-deck/SKILL.md) | Coordinates a sourced deck with a verified supporting workbook | "Use this skill with the supplied outline, company materials, and model inputs. Deliver the editable deck and workbook." |
+For marketing work, select the requested deliverables in the [scope matrix](resources/marketing-analyst/DELIVERABLE_SCOPE_MATRIX_TEMPLATE.md), fill in the [brief](resources/marketing-analyst/MARKETING_BRIEF_TEMPLATE.md) and use the [question library](resources/marketing-analyst/MARKETING_BRIEF_QUESTION_LIBRARY.md) to resolve gaps. A missing media budget can hold up a paid campaign while positioning work continues.
 
-The pitch skill requires presentation and spreadsheet creation/rendering capabilities supplied by your runtime. Its France profile is a reusable, user-commissioned deck outline, not an official visa requirement or eligibility assessment.
+Keep the directory layout intact. Paths beginning with `agents/`, `resources/` and `skills/` refer to this collection. Project documents and task files belong in the project you are working on. Configure tools, model access and permissions in your runtime. The quantitative roles cover research and risk review only.
 
-## Combine the instructions
-
-For a feature, start with the business analyst, use architecture and design where needed, then hand implementation to your project's owner. Review the actual changes, run QA against the implemented behavior, and update documentation from the verified result. The handoff checklists keep each stage's inputs explicit. Review and QA status transitions assume a project task file; for an ad hoc audit, request the report without task-file changes.
-
-For marketing work, begin with the [Scope Matrix](resources/marketing-analyst/DELIVERABLE_SCOPE_MATRIX_TEMPLATE.md), then construct the [Brief](resources/marketing-analyst/MARKETING_BRIEF_TEMPLATE.md) using its [question library](resources/marketing-analyst/MARKETING_BRIEF_QUESTION_LIBRARY.md). An unanswered budget question can block a paid-media budget module while unrelated brand work continues. The [dependency standard](resources/shared/marketing-document-dependency-standard.md) defines that behavior. Supply or approve the templates for final strategy, MRD, and specialist deliverables in your project; this edition includes the reusable intake and control system, rather than every local artifact template.
-
-## Scope and reuse
-
-These are instructions, not a sandbox or a claim of autonomous production readiness. Your runtime must enforce permissions. Quantitative roles perform research and assessment; they do not place or route live orders. An instruction to prepare a plan or draft does not authorize publication, external communication, deployment, spending, or account changes.
-
-Installed third-party skill packages, private project material, local service access, and personal runtime settings are excluded. The collection contains original roles and authored portions of custom workflows. See [NOTICE.md](NOTICE.md) for credit and reuse scope.
-
-You may use and adapt the included work under [LICENSE](LICENSE). Keep the copyright and permission notice with copies. No third-party runtime or upstream package is licensed by this repository.
+[Project rules](project-rules.md) · [License](LICENSE) · [Credits](NOTICE.md)
